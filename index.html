@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Feedback</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background:#f3f5f9; margin:0; padding:24px; color:#1b2330; }
+  .card { max-width:620px; margin:0 auto; background:#fff; padding:28px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  h1 { margin-top:0; font-size:26px; }
+  h2 { font-size:18px; margin-top:28px; }
+  label { display:block; margin-top:14px; font-weight:bold; }
+  input, textarea { width:100%; box-sizing:border-box; padding:10px; margin-top:6px; border:1px solid #b8c0cc; border-radius:6px; font-size:15px; font-family:inherit; }
+  textarea { min-height:110px; resize:vertical; }
+  .error { color:#c62828; font-size:13px; display:block; min-height:16px; margin-top:4px; }
+  button { margin-top:16px; padding:10px 22px; background:#1d4ed8; color:#fff; border:0; border-radius:6px; font-size:15px; cursor:pointer; }
+  button:hover { background:#1e40af; }
+  #message { margin-top:16px; padding:10px 12px; border-radius:6px; display:none; font-weight:bold; }
+  #message.success { display:block; background:#e8f5e9; color:#1b5e20; }
+  #message.fail { display:block; background:#ffebee; color:#b71c1c; }
+  ul { list-style:none; padding:0; }
+  li { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 12px; margin-bottom:10px; }
+  li .meta { font-size:13px; color:#475569; }
+  li p { margin:6px 0 0; white-space:pre-wrap; word-break:break-word; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Campus Feedback</h1>
+  <form id="feedbackForm" novalidate>
+    <label for="name">Name</label>
+    <input id="name" type="text" maxlength="50" autocomplete="name">
+    <span class="error" id="nameError"></span>
+
+    <label for="email">Email</label>
+    <input id="email" type="text" maxlength="100" autocomplete="email">
+    <span class="error" id="emailError"></span>
+
+    <label for="feedback">Feedback (10 to 500 characters)</label>
+    <textarea id="feedback" maxlength="600"></textarea>
+    <span class="error" id="feedbackError"></span>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="message" role="status"></div>
+
+  <h2>Submitted feedback</h2>
+  <ul id="feedbackList"></ul>
+</main>
+
+<script>
+  const form = document.getElementById('feedbackForm');
+  const messageBox = document.getElementById('message');
+  const list = document.getElementById('feedbackList');
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const NAME_MIN = 2, NAME_MAX = 50;
+  const FB_MIN = 10, FB_MAX = 500;
+
+  function validate(name, email, feedback) {
+    const errors = {};
+    if (!name) errors.name = 'Name is required.';
+    else if (name.length < NAME_MIN || name.length > NAME_MAX)
+      errors.name = 'Name must be ' + NAME_MIN + '-' + NAME_MAX + ' characters.';
+
+    if (!email) errors.email = 'Email is required.';
+    else if (!EMAIL_RE.test(email))
+      errors.email = 'Please enter a valid email address (e.g. name@example.com).';
+
+    if (!feedback) errors.feedback = 'Feedback is required.';
+    else if (feedback.length < FB_MIN || feedback.length > FB_MAX)
+      errors.feedback = 'Feedback must be between ' + FB_MIN + ' and ' + FB_MAX + ' characters.';
+    return errors;
+  }
+
+  function showErrors(errors) {
+    
+    document.getElementById('nameError').textContent = errors.name || '';
+    document.getElementById('emailError').textContent = errors.email || '';
+    document.getElementById('feedbackError').textContent = errors.feedback || '';
+  }
+
+  function showMessage(text, ok) {
+    messageBox.textContent = text;
+    messageBox.className = ok ? 'success' : 'fail';
+  }
+
+  function renderEntry(name, email, feedback) {
+    const li = document.createElement('li');
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = name + ' (' + email + ')';   
+    const p = document.createElement('p');
+    p.textContent = feedback;                        
+    li.appendChild(p);
+    list.prepend(li);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const feedback = document.getElementById('feedback').value.trim();
+
+    const errors = validate(name, email, feedback);
+    showErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      showMessage('Please fix the errors above and submit again.', false);
+      return;
+    }
+    renderEntry(name, email, feedback);
+    showMessage('Thank you! Your feedback was submitted successfully.', true);
+    form.reset();
+  });
+</script>
+</body>
+</html>
